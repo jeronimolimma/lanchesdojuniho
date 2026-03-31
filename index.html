@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lanches do Juninho - Cardápio Digital</title>
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3e%3ccircle cx='50' cy='50' r='48' fill='%23ff9f43' /%3e%3cpath d='M30 68 q20 -5 40 0 v-4 q-20 -5 -40 0 z' fill='%23d35400'/%3e%3crect x='25' y='54' width='50' height='9' rx='4' fill='%235d4037'/%3e%3crect x='25' y='50' width='50' height='3' rx='1' fill='%232ecc71'/%3e%3cpath d='M25 50 q25 -35 50 0 z' fill='%23f39c12'/%3e%3c/svg%3e">
+    <style>
+        :root {
+            --primary-color: #ff9f43;
+            --secondary-color: #2ecc71;
+            --bg-color: #0f0f0f;
+            --surface-color: #1a1a1a;
+            --text-color: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #000;
+            color: white;
+            padding: 1.5rem 1rem;
+            border-bottom: 3px solid var(--primary-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        @keyframes logoEntrada {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .header-logo {
+            height: 100px; /* Altere este valor para o tamanho desejado (ex: 100px, 120px) */
+            width: auto;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 10px rgba(255, 159, 67, 0.3));
+            animation: logoEntrada 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+        }
+
+        /* Menu Hambúrguer */
+        .menu-btn {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: none;
+        }
+
+        .nav-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1001;
+            display: none;
+        }
+
+        .side-menu {
+            position: fixed;
+            top: 0;
+            right: -280px;
+            width: 280px;
+            height: 100%;
+            background: var(--surface-color);
+            z-index: 1002;
+            padding: 30px 20px;
+            transition: right 0.3s ease;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .side-menu.active { right: 0; }
+        .nav-overlay.active { display: block; }
+
+        .side-menu h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .side-menu ul { list-style: none; }
+        .side-menu ul li { margin-bottom: 15px; }
+        .side-menu ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .side-socials {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .side-socials a {
+            color: white;
+            font-size: 1.5rem;
+            transition: color 0.3s;
+        }
+        .side-socials a:hover { color: var(--primary-color); }
+
+        .close-menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .cta-header {
+            background: linear-gradient(90deg, #e67e22, #f39c12);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .category-title {
+            background: var(--surface-color);
+            color: white;
+            padding: 10px 15px;
+            margin: 30px 0 15px 0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .menu-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .menu-item {
+            background: var(--surface-color);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: scale(1.02);
+        }
+
+        .item-info h3 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .item-info p {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+        }
+
+        .item-price {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        /* Banner Slider */
+        .banner-slider {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slide.active { opacity: 1; z-index: 1; }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.2) 100%);
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            max-width: 350px;
+        }
+
+        .slide-content h2 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .slide-content p {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: #eee;
+        }
+
+        .banner-dots {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 3;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .dot.active { background: var(--primary-color); width: 25px; border-radius: 10px; }
+
+        .close-banner {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .close-banner:hover { background: var(--danger-color, #ff4757); transform: scale(1.1); }
+
+        .slider-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+        }
+        .slider-btn:hover { background: var(--primary-color); color: #000; }
+        .prev-slide { left: 10px; }
+        .next-slide { right: 10px; }
+
+        @media (max-width: 600px) {
+            .menu-btn { display: block; }
+            header { padding: 1rem; }
+            .header-logo { height: 70px; } /* Ajuste o tamanho para dispositivos móveis aqui */
+            header h1 { font-size: 1.4rem; }
+            .banner-slider { height: 200px; }
+            .slide-content h2 { font-size: 1.3rem; }
+            .slide-content p { font-size: 0.8rem; }
+            .slide { padding: 0 20px; }
+        }
+
+        .item-main {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .item-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        /* Destaque Mais Vendidos */
+        .best-sellers-section {
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+
+        .best-sellers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .best-seller-card {
+            background: linear-gradient(145deg, #1e1e1e, #121212);
+            border: 1px solid #333;
+            border-radius: 15px;
+            padding: 25px 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .best-seller-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+
+        .badge-best {
+            position: absolute;
+            top: 12px;
+            right: -35px;
+            background: var(--primary-color);
+            color: #000;
+            font-size: 0.7rem;
+            font-weight: 900;
+            padding: 5px 40px;
+            transform: rotate(45deg);
+            text-transform: uppercase;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* Campo de Busca */
+        .search-container {
+            margin: 20px 0;
+            position: sticky;
+            top: 10px;
+            z-index: 90;
+            display: flex;
+            align-items: center;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 15px 45px 15px 45px;
+            border-radius: 30px;
+            background: var(--surface-color);
+            border: 2px solid #333;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: border-color 0.3s;
+        }
+
+        #search-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            color: #a0a0a0;
+            pointer-events: none;
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #a0a0a0;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: none; /* Escondido por padrão */
+            transition: color 0.3s;
+        }
+
+        .clear-search-btn:hover {
+            color: var(--primary-color);
+        }
+
+        /* Botão WhatsApp Flutuante */
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 40px;
+            right: 40px;
+            background-color: #25d366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .whatsapp-float:hover {
+            background-color: #128C7E;
+        }
+
+        .footer-cta {
+            text-align: center;
+            margin: 40px 0;
+            padding: 20px;
+            background: var(--surface-color);
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .btn-order {
+            display: inline-block;
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .whatsapp-float {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+                font-size: 25px;
+            }
+        }
+
+        /* Estilos do Rodapé */
+        .main-footer {
+            background-color: #000;
+            color: #fff;
+            padding: 40px 15px 20px;
+            margin-top: 50px;
+            border-top: 3px solid var(--primary-color);
+        }
+
+        .footer-grid {
+            max-width: 800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        .footer-box h4 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .footer-box p, .footer-box li {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            list-style: none;
+        }
+
+        .footer-copy {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #222;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .footer-copy strong {
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cta-header">
+        🚀 PEÇA AGORA E GANHE 10% DE DESCONTO NA PRIMEIRA COMPRA!
+    </div>
+
+    <header>
+        <div class="header-content">
+            <img src="data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3e%3ccircle cx='50' cy='50' r='48' fill='%23ff9f43' /%3e%3cpath d='M30 68 q20 -5 40 0 v-4 q-20 -5 -40 0 z' fill='%23d35400'/%3e%3crect x='25' y='54' width='50' height='9' rx='4' fill='%235d4037'/%3e%3crect x='25' y='50' width='50' height='3' rx='1' fill='%232ecc71'/%3e%3cpath d='M25 50 q25 -35 50 0 z' fill='%23f39c12'/%3e%3ccircle cx='40' cy='38' r='1.5' fill='white' opacity='0.5'/%3e%3ccircle cx='50' cy='32' r='1.5' fill='white' opacity='0.5'/%3e%3ccircle cx='60' cy='40' r='1.5' fill='white' opacity='0.5'/%3e%3c/svg%3e" alt="Logo Lanches do Juninho" class="header-logo">
+            <h1>Lanches do Juninho</h1>
+            <p>O sabor artesanal que você merece!</p>
+        </div>
+        <button class="menu-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+    </header>
+
+    <!-- Menu Lateral Mobile -->
+    <div class="nav-overlay" onclick="toggleMenu()"></div>
+    <nav class="side-menu" id="side-menu">
+        <button class="close-menu-btn" onclick="toggleMenu()"><i class="fas fa-times"></i></button>
+        <h3>Navegação</h3>
+        <ul id="mobile-nav-links">
+            <!-- Categorias inseridas via JS -->
+        </ul>
+        <div class="side-socials">
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-tiktok"></i></a>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- Container onde os banners serão injetados pelo JavaScript -->
+        <div id="banner-slider-container"></div>
+
+        <!-- Barra de Busca -->
+        <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="search-input" placeholder="O que você quer comer hoje? (ex: bacon, suco...)">
+            <button id="clear-search" class="clear-search-btn"><i class="fas fa-times"></i></button>
+        </div>
+
+        <!-- Conteúdo dinâmico do menu -->
+        <div id="menu-content"></div>
+
+        <!-- Chamada de Ação Final -->
+        <div class="footer-cta">
+            <h3>Ficou com fome?</h3>
+            <p>Não perca tempo, fazemos entregas em toda a região!</p>
+            <a href="https://wa.me/5500999999999" class="btn-order">FAZER PEDIDO AGORA</a>
+            <a href="admin.html" style="display: block; margin-top: 30px; color: #444; font-size: 0.8rem; text-decoration: none;"><i class="fas fa-cog"></i> Painel Administrativo</a>
+        </div>
+
+    </div>
+
+    <footer class="main-footer">
+        <div class="footer-grid">
+            <div class="footer-box">
+                <h4>Lanches do Juninho</h4>
+                <p>O melhor sabor artesanal da região, feito com ingredientes selecionados e muito carinho para você.</p>
+            </div>
+            <div class="footer-box">
+                <h4>Funcionamento</h4>
+                <p><i class="far fa-clock"></i> Terça a Quinta: 18h às 23h</p>
+                <p><i class="far fa-clock"></i> Sexta a Domingo: 18h às 00h</p>
+            </div>
+            <div class="footer-box">
+                <h4>Onde Estamos</h4>
+                <p><i class="fas fa-map-marker-alt"></i> Rua Principal, 123 - Centro</p>
+                <p><i class="fas fa-phone"></i> (00) 99999-9999</p>
+            </div>
+        </div>
+        
+        <div class="footer-copy">
+            <p>&copy; 2024 Lanches do Juninho. Todos os direitos reservados.</p>
+            <p style="margin-top: 10px; font-size: 0.85rem;">
+                Desenvolvido com <i class="fas fa-heart" style="color: #ff4757;"></i> por 
+                <a href="https://wa.me/5500999999999" target="_blank" style="text-decoration: none; color: inherit;"><strong>Jerônimo Lima</strong></a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Botão Flutuante do WhatsApp -->
+    <a href="https://wa.me/5500999999999?text=Olá! Gostaria de fazer um pedido." class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+        let currentSlide = 0;
+        let sliderInterval;
+
+        function initSlider() {
+            const slides = document.querySelectorAll('.slide');
+            const dots = document.querySelectorAll('.dot');
+            const prevBtn = document.querySelector('.prev-slide');
+            const nextBtn = document.querySelector('.next-slide');
+            if(slides.length === 0) return;
+
+            function showSlide(index) {
+                slides.forEach(s => s.classList.remove('active'));
+                dots.forEach(d => d.classList.remove('active'));
+                slides[index].classList.add('active');
+                dots[index].classList.add('active');
+                currentSlide = index;
+            }
+
+            function startAutoPlay() {
+                stopAutoPlay();
+                sliderInterval = setInterval(() => {
+                    let next = (currentSlide + 1) % slides.length;
+                    showSlide(next);
+                }, 5000);
+            }
+
+            function stopAutoPlay() {
+                if (sliderInterval) clearInterval(sliderInterval);
+            }
+
+            if (prevBtn) prevBtn.addEventListener('click', () => {
+                let prev = (currentSlide - 1 + slides.length) % slides.length;
+                showSlide(prev);
+                startAutoPlay();
+            });
+
+            if (nextBtn) nextBtn.addEventListener('click', () => {
+                let next = (currentSlide + 1) % slides.length;
+                showSlide(next);
+                startAutoPlay();
+            });
+
+            dots.forEach((dot, idx) => {
+                dot.addEventListener('click', () => {
+                    showSlide(idx);
+                    startAutoPlay();
+                });
+            });
+
+            startAutoPlay();
+        }
+
+        function renderBanners() {
+            const container = document.getElementById('banner-slider-container');
+            if(!menuData.banners || menuData.banners.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+
+            let html = '<div class="banner-slider">';
+            // Botão de fechar
+            html += `
+                <button class="close-banner" onclick="document.getElementById('banner-slider-container').style.display='none'" title="Fechar destaques">
+                    <i class="fas fa-times"></i>
+                </button>`;
+            
+            // Botões de navegação
+            html += `
+                <button class="slider-btn prev-slide"><i class="fas fa-chevron-left"></i></button>
+                <button class="slider-btn next-slide"><i class="fas fa-chevron-right"></i></button>
+            `;
+
+            menuData.banners.forEach((b, idx) => {
+                html += `
+                <div class="slide ${idx === 0 ? 'active' : ''}" style="background-image: url('${b.img}');">
+                    <div class="slide-content">
+                        <h2>${b.title}</h2>
+                        <p>${b.desc}</p>
+                        <a href="${b.link}" class="btn-order" style="padding: 8px 20px; font-size: 0.8rem;">VER MAIS</a>
+                    </div>
+                </div>`;
+            });
+            
+            html += '<div class="banner-dots">';
+            menuData.banners.forEach((_, idx) => {
+                html += `<span class="dot ${idx === 0 ? 'active' : ''}"></span>`;
+            });
+            html += '</div></div>';
+            
+            container.innerHTML = html;
+            initSlider();
+        }
+
+        // DATABASE MOCK - Aqui você centraliza seus dados. 
+        const defaultData = {
+            banners: [
+                { title: "Combo Família", desc: "2 Burgers + Batata G + Refri 2L por R$ 89,90.", link: "https://wa.me/5500999999999", img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=800" },
+                { title: "Entrega Grátis", desc: "Taxa zero para pedidos acima de R$ 50,00 hoje!", link: "#", img: "https://images.unsplash.com/photo-1526367790999-0150786486a9?w=800" },
+                { title: "Hora do Doce", desc: "Bolos artesanais fresquinhos todos os dias!", link: "#", img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800" }
+            ],
+            bestSellers: [
+                { title: "Combo Supreme", desc: "Bacon Lovers + Batata Rústica + Refri.", price: "54,90", img: "https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=100" },
+                { title: "Duplo Cheddar", desc: "2 Blends de 150g, muito cheddar e cebola.", price: "39,90", img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=100" }
+            ],
+            categories: [
+                {
+                    name: "Hambúrgueres Artesanais",
+                    icon: "fa-hamburger",
+                    items: [
+                        { title: "X-Juninho", desc: "Pão brioche, blend 180g, muito queijo e bacon.", price: "32,90", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400" },
+                        { title: "Duplo Cheddar", desc: "Dois blends de 150g com cheddar derretido.", price: "38,90", img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400" },
+                        { title: "Smash Burger", desc: "Dois discos de 90g ultra crocantes.", price: "24,90", img: "https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=400" },
+                        { title: "Frango Crispy", desc: "Sobrecoxa empanada, alface e maionese.", price: "28,50", img: "https://images.unsplash.com/photo-1525164286253-04e68b9d94c6?w=400" },
+                        { title: "Veggie Burger", desc: "Hambúrguer de grão de bico e especiarias.", price: "29,00", img: "https://images.unsplash.com/photo-1550547660-d9450f859349?w=400" },
+                        { title: "Picanha Grill", desc: "Hambúrguer de picanha com cebola roxa.", price: "42,00", img: "https://images.unsplash.com/photo-1550317144-648666249a2a?w=400" },
+                        { title: "Bacon Lovers", desc: "Blend envolto em tiras de bacon crocante.", price: "36,00", img: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400" }
+                    ]
+                },
+                {
+                    name: "Porções",
+                    icon: "fa-utensils",
+                    items: [
+                        { title: "Batata com Bacon", desc: "500g de batata com cheddar e bacon.", price: "28,00", img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400" },
+                        { title: "Anéis de Cebola", desc: "Crocantes e acompanham molho barbecue.", price: "22,00", img: "https://images.unsplash.com/photo-1639024471283-03518883512d?w=400" },
+                        { title: "Polenta Frita", desc: "Porção generosa com parmesão ralado.", price: "20,00", img: "https://images.unsplash.com/photo-1598511726623-d30c50d4f378?w=400" },
+                        { title: "Frango Passarinho", desc: "700g de frango frito com alho e óleo.", price: "45,00", img: "https://images.unsplash.com/photo-1569058242253-92a9c71f9867?w=400" },
+                        { title: "Mandioca Frita", desc: "Mandioca macia por dentro e crocante.", price: "24,00", img: "https://images.unsplash.com/photo-1626078297492-b7ca552745d1?w=400" },
+                        { title: "Calabresa Acebolada", desc: "Acompanha fatias de pão artesanal.", price: "32,00", img: "https://images.unsplash.com/photo-1593504049359-74330189a355?w=400" },
+                        { title: "Mix de Salgados", desc: "Coxinha, quibe e bolinha de queijo.", price: "35,00", img: "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?w=400" }
+                    ]
+                },
+                {
+                    name: "Bebidas",
+                    icon: "fa-glass-whiskey",
+                    items: [
+                        { title: "Coca-Cola 2L", desc: "Gelada, ideal para acompanhar combos.", price: "14,00", img: "https://images.unsplash.com/photo-1622483767028-3f66f34a50f4?w=400" },
+                        { title: "Suco Natural", desc: "Laranja, Limão ou Morango (500ml).", price: "10,00", img: "https://images.unsplash.com/photo-1544145945-f904253d0c7b?w=400" },
+                        { title: "Cerveja Lata", desc: "Consulte marcas disponíveis.", price: "7,50", img: "https://images.unsplash.com/photo-1550341247-c020f5c9bb0d?w=400" },
+                        { title: "Água Mineral", desc: "Com ou sem gás (500ml).", price: "4,00", img: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400" },
+                        { title: "Milkshake Chocolate", desc: "Com calda extra e chantilly.", price: "18,00", img: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400" },
+                        { title: "Chá Gelado", desc: "Pêssego ou Limão bem refrescante.", price: "9,00", img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400" },
+                        { title: "Energético", desc: "Lata 250ml gelada.", price: "12,00", img: "https://images.unsplash.com/photo-1622543925917-763c34d1538c?w=400" }
+                    ]
+                },
+                {
+                    name: "Bolos Artesanais",
+                    icon: "fa-ice-cream",
+                    items: [
+                        { title: "Bolo de Cenoura", desc: "Com cobertura generosa de chocolate.", price: "12,00", img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400" },
+                        { title: "Red Velvet", desc: "Massa aveludada com creme de baunilha.", price: "15,00", img: "https://images.unsplash.com/photo-1586788680434-30d324671b1c?w=400" },
+                        { title: "Brigadeiro Gourmet", desc: "Massa de chocolate com granulado belga.", price: "14,50", img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" },
+                        { title: "Ninho com Nutella", desc: "A combinação favorita de todos.", price: "16,00", img: "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=400" },
+                        { title: "Limão Siciliano", desc: "Leve e refrescante com raspas cítricas.", price: "12,50", img: "https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=400" },
+                        { title: "Bolo Prestígio", desc: "Chocolate com recheio de coco fresco.", price: "13,50", img: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400" },
+                        { title: "Fubá Cremoso", desc: "Aquele sabor de casa de vó.", price: "10,00", img: "https://images.unsplash.com/photo-1517433670267-08bbd4be890f?w=400" }
+                    ]
+                },
+                {
+                    name: "Pastéis Crocantes",
+                    icon: "fa-pizza-slice",
+                    items: [
+                        { title: "Carne Especial", desc: "Carne moída, ovo e azeitona.", price: "12,00", img: "https://images.unsplash.com/photo-1593759608142-e9b18c0dbe86?w=400" },
+                        { title: "Queijo Minas", desc: "Massa sequinha com queijo derretido.", price: "11,00", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400" },
+                        { title: "Frango com Catupiry", desc: "Recheio cremoso e bem temperado.", price: "13,00", img: "https://images.unsplash.com/photo-1605333396915-47ed6b68a00e?w=400" },
+                        { title: "Pastel de Pizza", desc: "Presunto, queijo, tomate e orégano.", price: "12,50", img: "https://images.unsplash.com/photo-1590947132387-155cc02f3212?w=400" },
+                        { title: "Calabresa com Queijo", desc: "Saboroso e muito bem recheado.", price: "13,00", img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400" },
+                        { title: "Camarão com Cream Cheese", desc: "O toque gourmet do nosso cardápio.", price: "18,00", img: "https://images.unsplash.com/photo-1534422298391-e4f8c170db76?w=400" },
+                        { title: "Pastel Doce de Leite", desc: "Finalizado com açúcar e canela.", price: "10,00", img: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400" }
+                    ]
+                }
+            ]
+        };
+
+        // Carrega do localStorage ou usa o padrão
+        const menuData = JSON.parse(localStorage.getItem('menuData')) || defaultData;
+
+        function toggleMenu() {
+            document.getElementById('side-menu').classList.toggle('active');
+            document.querySelector('.nav-overlay').classList.toggle('active');
+        }
+
+        function renderMenu() {
+            renderBanners();
+            const container = document.getElementById('menu-content') || document.querySelector('.container');
+            
+            // Se o elemento menu-content não existir no HTML, vamos criá-lo ou usar o container
+            let menuContent = document.getElementById('menu-content');
+            if(!menuContent) {
+                menuContent = document.createElement('div');
+                menuContent.id = 'menu-content';
+                // Inserir após a barra de busca
+                document.querySelector('.search-container').after(menuContent);
+            }
+
+            let html = '';
+
+            // Renderizar Mais Vendidos
+            if(menuData.bestSellers && menuData.bestSellers.length > 0) {
+                html += `
+                <div class="best-sellers-section">
+                    <div class="category-title" style="background: transparent; border: none; padding-left: 0;">
+                        <i class="fas fa-star" style="color: var(--primary-color);"></i>
+                        <h2>Os Favoritos da Galera</h2>
+                    </div>
+                    <div class="best-sellers-grid">
+                        ${menuData.bestSellers.map(item => `
+                            <div class="best-seller-card">
+                                <div class="badge-best">Populares</div>
+                                <div class="item-main">
+                                    <img src="${item.img}" alt="${item.title}" class="item-img">
+                                    <div class="item-info">
+                                        <h3>${item.title}</h3>
+                                        <p>${item.desc}</p>
+                                        <div class="item-price" style="text-align: left; margin-top: 5px; font-size: 1.4rem; color: var(--secondary-color);">R$ ${item.price}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                `;
+            }
+
+            // Renderizar Categorias
+            const mobileNav = document.getElementById('mobile-nav-links');
+            mobileNav.innerHTML = '';
+
+            menuData.categories.forEach((cat, index) => {
+                const catId = `cat-${index}`;
+                html += `
+                    <div class="category-title" id="${catId}">
+                        <i class="fas ${cat.icon}"></i>
+                        <h2>${cat.name}</h2>
+                    </div>
+                    <div class="menu-grid">
+                        ${cat.items.map(item => `
+                            <div class="menu-item">
+                                <div class="item-main">
+                                    <img src="${item.img}" alt="${item.title}" class="item-img">
+                                    <div class="item-info">
+                                        <h3>${item.title}</h3>
+                                        <p>${item.desc}</p>
+                                    </div>
+                                </div>
+                                <div class="item-price">R$ ${item.price}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                // Adicionar ao menu lateral
+                mobileNav.innerHTML += `<li><a href="#${catId}" onclick="toggleMenu()"><i class="fas ${cat.icon}"></i> ${cat.name}</a></li>`;
+            });
+
+            menuContent.innerHTML = html;
+        }
+
+        // Iniciar Cardápio
+        renderMenu();
+
+        const searchInput = document.getElementById('search-input');
+        const clearBtn = document.getElementById('clear-search');
+        
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.menu-item, .best-seller-card');
+
+            // Mostra ou esconde o botão de fechar
+            clearBtn.style.display = term ? 'block' : 'none';
+
+            // Filtra os itens individuais
+            items.forEach(item => {
+                const title = item.querySelector('h3').textContent.toLowerCase();
+                const desc = item.querySelector('p').textContent.toLowerCase();
+                
+                if (title.includes(term) || desc.includes(term)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Esconde títulos de categorias vazias
+            document.querySelectorAll('.menu-grid, .best-sellers-grid').forEach(grid => {
+                const hasVisibleItems = Array.from(grid.children).some(child => child.style.display !== 'none');
+                
+                // Se for um grid comum, esconde o título que vem antes dele
+                if (grid.classList.contains('menu-grid')) {
+                    const title = grid.previousElementSibling;
+                    if (title && title.classList.contains('category-title')) {
+                        title.style.display = hasVisibleItems ? '' : 'none';
+                    }
+                } else {
+                    // Caso especial para a seção de Mais Vendidos
+                    const section = grid.closest('.best-sellers-section');
+                    if (section) section.style.display = hasVisibleItems ? '' : 'none';
+                }
+            });
+        });
+
+        // Evento para o botão de limpar
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchInput.dispatchEvent(new Event('input')); // Dispara o evento de input para resetar o filtro
+        });
+    </script>
+</body>
+</html>

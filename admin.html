@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Lanches do Juninho</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3e%3ccircle cx='50' cy='50' r='48' fill='%23ff9f43' /%3e%3cpath d='M30 68 q20 -5 40 0 v-4 q-20 -5 -40 0 z' fill='%23d35400'/%3e%3crect x='25' y='54' width='50' height='9' rx='4' fill='%235d4037'/%3e%3crect x='25' y='50' width='50' height='3' rx='1' fill='%232ecc71'/%3e%3cpath d='M25 50 q25 -35 50 0 z' fill='%23f39c12'/%3e%3c/svg%3e">
+    <style>
+        :root {
+            --primary-color: #ff9f43;
+            --secondary-color: #2ecc71;
+            --bg-color: #0a0a0a;
+            --surface-color: #1a1a1a;
+            --text-color: #ffffff;
+            --danger-color: #ff4757;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', sans-serif;
+            padding: 10px;
+        }
+        .admin-container {
+            max-width: 800px;
+            margin: 20px auto;
+        }
+        .form-card {
+            background: var(--surface-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .preview-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 5px;
+            object-fit: cover;
+            margin-top: 10px;
+            display: none;
+        }
+        h2 { color: var(--primary-color); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .input-group { margin-bottom: 15px; flex: 1; }
+        .row { display: flex; gap: 15px; flex-wrap: wrap; }
+        label { display: block; margin-bottom: 5px; font-size: 0.8rem; color: #aaa; text-transform: uppercase; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            background: #222;
+            border: 2px solid #333;
+            color: white;
+            border-radius: 5px;
+            transition: border-color 0.3s;
+        }
+        input:focus { border-color: var(--primary-color); outline: none; }
+        
+        .actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn {
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            flex: 1;
+            transition: opacity 0.3s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-save { background: var(--primary-color); color: #000; }
+        .btn-cancel { background: #444; color: #fff; display: none; }
+        .btn-reset { background: transparent; border: 1px solid var(--danger-color); color: var(--danger-color); font-size: 0.8rem; margin-top: 50px; }
+
+        .manager-section { margin-top: 40px; }
+        .cat-group { margin-bottom: 30px; }
+        .cat-title { 
+            background: #222; 
+            padding: 10px; 
+            border-radius: 5px; 
+            font-size: 0.9rem; 
+            margin-bottom: 10px; 
+            color: var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface-color);
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 3px solid #444;
+        }
+        .item-row:hover { border-left-color: var(--primary-color); }
+        .item-info-admin h4 { margin: 0; font-size: 1rem; }
+        .item-info-admin span { font-size: 0.8rem; color: var(--secondary-color); }
+        
+        .item-btns { display: flex; gap: 15px; }
+        .btn-edit { color: var(--primary-color); background: none; border: none; cursor: pointer; }
+        .btn-copy { color: var(--secondary-color); background: none; border: none; cursor: pointer; }
+        .btn-reorder { color: #888; background: none; border: none; cursor: pointer; transition: color 0.3s; }
+        .btn-reorder:hover { color: var(--primary-color); }
+        .btn-delete { color: var(--danger-color); background: none; border: none; cursor: pointer; }
+        .btn-back { display: inline-block; margin-bottom: 20px; color: #aaa; text-decoration: none; font-size: 0.9rem; }
+        .btn-back:hover { color: #fff; }
+
+        #login-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%; background: #000; 
+            display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        .admin-footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            font-size: 0.8rem;
+            color: #666;
+            border-top: 1px solid #222;
+        }
+        .admin-footer strong { color: var(--primary-color); }
+    </style>
+</head>
+<body>
+    <div id="login-overlay">
+        <div class="form-card" style="width: 300px; text-align: center;">
+            <h3>Acesso Restrito</h3>
+            <input type="password" id="admin-pass" placeholder="Senha de acesso" style="margin: 15px 0;">
+            <button class="btn btn-save" onclick="checkPass()">ENTRAR</button>
+        </div>
+    </div>
+
+    <div class="admin-container">
+        <a href="index.html" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar para o Cardápio</a>
+        
+        <!-- Gerenciar Banners -->
+        <div class="form-card">
+            <h2><i class="fas fa-image"></i> Gerenciar Banners Promocionais</h2>
+            <form id="banner-form">
+                <input type="hidden" id="banner-edit-id">
+                <input type="hidden" id="banner-img-base64">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Título do Banner</label>
+                        <input type="text" id="banner-title" required placeholder="Ex: Combo Supremo">
+                    </div>
+                    <div class="input-group">
+                        <label>Link / WhatsApp</label>
+                        <input type="text" id="banner-link" placeholder="https://wa.me/...">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Texto de Apoio</label>
+                    <input type="text" id="banner-desc" placeholder="Ex: Burger + Batata + Refri por R$ 49,90">
+                </div>
+                <div class="input-group">
+                    <label>Imagem do Banner</label>
+                    <input type="file" id="banner-file" accept="image/*">
+                    <img id="banner-img-preview" class="preview-img">
+                </div>
+                <button type="submit" class="btn btn-save" id="btn-save-banner">ADICIONAR BANNER</button>
+                <button type="button" class="btn btn-cancel" id="btn-cancel-banner" onclick="resetBannerForm()" style="margin-top:10px">CANCELAR EDIÇÃO</button>
+            </form>
+        </div>
+
+        <!-- Nova Categoria -->
+        <div class="form-card">
+            <h2><i class="fas fa-folder-plus"></i> Nova Categoria</h2>
+            <form id="cat-form">
+                <div class="row">
+                    <div class="input-group">
+                        <label>Nome da Categoria</label>
+                        <input type="text" id="cat-name" required placeholder="Ex: Sobremesas">
+                    </div>
+                    <div class="input-group">
+                        <label>Ícone (FontAwesome)</label>
+                        <select id="cat-icon">
+                            <option value="fa-ice-cream">Sorvete</option>
+                            <option value="fa-pizza-slice">Pizza</option>
+                            <option value="fa-hotdog">Hot Dog</option>
+                            <option value="fa-cookie">Biscoito</option>
+                            <option value="fa-beer">Cerveja</option>
+                            <option value="fa-coffee">Café</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-save">CRIAR CATEGORIA</button>
+            </form>
+        </div>
+
+        <div class="form-card">
+            <h2 id="form-title"><i class="fas fa-plus-circle"></i> Novo Item</h2>
+            <form id="add-form">
+                <input type="hidden" id="edit-id">
+                <input type="hidden" id="edit-cat">
+                <input type="hidden" id="item-img-base64">
+                
+                <div class="input-group">
+                    <label>Categoria</label>
+                    <select id="item-category" required>
+                        <!-- Populado via JS -->
+                    </select>
+                </div>
+
+                <div class="row">
+                    <div class="input-group">
+                        <label>Nome do Item</label>
+                        <input type="text" id="item-title" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Preço (R$)</label>
+                        <input type="text" id="item-price" required placeholder="0,00">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Descrição</label>
+                    <textarea id="item-desc" rows="2"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Imagem do Produto</label>
+                    <input type="file" id="item-file" accept="image/*">
+                    <input type="text" id="item-img-url" placeholder="Ou cole a URL da imagem aqui..." style="margin-top: 5px;">
+                    <img id="img-preview" class="preview-img">
+                </div>
+
+                <div class="actions">
+                    <button type="button" id="cancel-edit" class="btn btn-cancel" onclick="resetForm()">CANCELAR</button>
+                    <button type="submit" class="btn btn-save">SALVAR ITEM</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="manager-section">
+            <h2><i class="fas fa-tasks"></i> Gerenciar Cardápio</h2>
+            <input type="text" id="admin-search" placeholder="🔍 Pesquisar item cadastrado..." style="margin-bottom: 20px; border-radius: 30px; padding: 12px 20px;">
+            <div id="items-manager"></div>
+        </div>
+
+        <button class="btn btn-reset" onclick="resetAll()">RESTAURAR CARDÁPIO PADRÃO</button>
+
+        <div class="admin-footer">
+            <p>Painel Administrativo - Lanches do Juninho</p>
+            <p>Desenvolvido por <a href="https://wa.me/5511983110348" target="_blank" style="text-decoration: none; color: inherit;"><strong>Jerônimo Lima</strong></a></p>
+        </div>
+    </div>
+
+    <script>
+        // Senha simulada
+        function checkPass() {
+            const pass = document.getElementById('admin-pass').value;
+            if(pass === '1234') {
+                document.getElementById('login-overlay').style.display = 'none';
+            } else {
+                alert('Senha incorreta!');
+            }
+        }
+
+        const defaultData = {
+            banners: [
+                { title: "Combo Família", desc: "2 Burgers + Batata G + Refri 2L por R$ 89,90.", link: "https://wa.me/5500999999999", img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=800" },
+                { title: "Entrega Grátis", desc: "Taxa zero para pedidos acima de R$ 50,00 hoje!", link: "#", img: "https://images.unsplash.com/photo-1526367790999-0150786486a9?w=800" },
+                { title: "Burger do Mês", desc: "Experimente o novo Texas BBQ com Onion Rings.", link: "https://wa.me/5500999999999", img: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=800" }
+            ],
+            bestSellers: [],
+            categories: [
+                { name: "Hambúrgueres Artesanais", icon: "fa-hamburger", items: [] },
+                { name: "Porções", icon: "fa-utensils", items: [] },
+                { name: "Bebidas", icon: "fa-glass-whiskey", items: [] }
+            ]
+        };
+
+        let menuData = JSON.parse(localStorage.getItem('menuData')) || defaultData;
+        let isEditing = false;
+        let isEditingBanner = false;
+
+        // Função para converter arquivo em Base64
+        document.getElementById('item-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const base64String = event.target.result;
+                    document.getElementById('item-img-base64').value = base64String;
+                    const preview = document.getElementById('img-preview');
+                    preview.src = base64String;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('banner-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('banner-img-base64').value = event.target.result;
+                    const preview = document.getElementById('banner-img-preview');
+                    preview.src = event.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function renderCategoriesSelect() {
+            const select = document.getElementById('item-category');
+            let options = '<option value="bestSellers">Mais Vendidos (Destaque)</option>';
+            
+            menuData.categories.forEach((cat, index) => {
+                options += `<option value="${index}">${cat.name}</option>`;
+            });
+            
+            select.innerHTML = options;
+        }
+
+        function updateManager() {
+            const manager = document.getElementById('items-manager');
+            manager.innerHTML = '';
+            renderCategoriesSelect();
+
+            // Seção Banners
+            const bs = document.createElement('div');
+            bs.className = 'cat-group';
+            bs.innerHTML = '<div class="cat-title">BANNERS ATIVOS</div>';
+            menuData.banners.forEach((banner, idx) => {
+                const div = document.createElement('div');
+                div.className = 'item-row';
+                div.innerHTML = `<div class="item-info-admin"><h4>${banner.title}</h4></div>
+                    <div class="item-btns"><button class="btn-edit" onclick="startEditBanner(${idx})"><i class="fas fa-edit"></i></button>
+                    <button class="btn-delete" onclick="deleteBanner(${idx})"><i class="fas fa-trash"></i></button></div>`;
+                bs.appendChild(div);
+            });
+            manager.appendChild(bs);
+
+            // Seção Destaques
+            const ds = document.createElement('div');
+            ds.className = 'cat-group';
+            ds.innerHTML = '<div class="cat-title">DESTAQUES / MAIS VENDIDOS</div>';
+            menuData.bestSellers.forEach((item, idx) => renderRow(ds, item, 'bestSellers', idx));
+            manager.appendChild(ds);
+
+            // Categorias
+            menuData.categories.forEach((cat, catIdx) => {
+                const cs = document.createElement('div');
+                cs.className = 'cat-group';
+                cs.innerHTML = `
+                    <div class="cat-title">
+                        ${cat.name.toUpperCase()}
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn-reorder" onclick="moveCategoryUp(${catIdx})" title="Subir Categoria" ${catIdx === 0 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>
+                                <i class="fas fa-chevron-up"></i>
+                            </button>
+                            <button class="btn-reorder" onclick="moveCategoryDown(${catIdx})" title="Descer Categoria" ${catIdx === menuData.categories.length - 1 ? 'disabled style="opacity:0.3; cursor:default;"' : ''}>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <button class="btn-delete" onclick="deleteCategory(${catIdx})" title="Excluir Categoria">
+                                <i class="fas fa-folder-minus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                cat.items.forEach((item, itemIdx) => renderRow(cs, item, catIdx, itemIdx));
+                manager.appendChild(cs);
+            });
+        }
+
+        document.getElementById('cat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('cat-name').value;
+            const icon = document.getElementById('cat-icon').value;
+            
+            menuData.categories.push({ name, icon, items: [] });
+            saveAndRefresh();
+            e.target.reset();
+        });
+
+        document.getElementById('banner-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const banner = {
+                title: document.getElementById('banner-title').value,
+                desc: document.getElementById('banner-desc').value,
+                link: document.getElementById('banner-link').value || "#",
+                img: document.getElementById('banner-img-base64').value || "https://via.placeholder.com/800x300"
+            };
+
+            if(isEditingBanner) {
+                menuData.banners[document.getElementById('banner-edit-id').value] = banner;
+            } else {
+                menuData.banners.push(banner);
+            }
+            saveAndRefresh();
+            resetBannerForm();
+        });
+
+        window.startEditBanner = (index) => {
+            isEditingBanner = true;
+            const b = menuData.banners[index];
+            document.getElementById('banner-edit-id').value = index;
+            document.getElementById('banner-title').value = b.title;
+            document.getElementById('banner-desc').value = b.desc;
+            document.getElementById('banner-link').value = b.link;
+            document.getElementById('banner-img-base64').value = b.img;
+            document.getElementById('banner-img-preview').src = b.img;
+            document.getElementById('banner-img-preview').style.display = 'block';
+            document.getElementById('btn-save-banner').innerText = "ATUALIZAR BANNER";
+            document.getElementById('btn-cancel-banner').style.display = 'block';
+        };
+
+        window.resetBannerForm = () => {
+            isEditingBanner = false;
+            document.getElementById('banner-form').reset();
+            document.getElementById('banner-img-preview').style.display = 'none';
+            document.getElementById('btn-save-banner').innerText = "ADICIONAR BANNER";
+            document.getElementById('btn-cancel-banner').style.display = 'none';
+            document.getElementById('banner-img-base64').value = '';
+        };
+
+        window.deleteBanner = (index) => {
+            if(confirm("Excluir este banner?")) {
+                menuData.banners.splice(index, 1);
+                saveAndRefresh();
+            }
+        };
+
+        window.moveCategoryUp = (index) => {
+            if (index > 0) {
+                [menuData.categories[index - 1], menuData.categories[index]] = [menuData.categories[index], menuData.categories[index - 1]];
+                saveAndRefresh();
+            }
+        };
+
+        window.moveCategoryDown = (index) => {
+            if (index < menuData.categories.length - 1) {
+                [menuData.categories[index], menuData.categories[index + 1]] = [menuData.categories[index + 1], menuData.categories[index]];
+                saveAndRefresh();
+            }
+        };
+
+        window.deleteCategory = (index) => {
+            if(confirm("Excluir esta categoria e TODOS os itens dela?")) {
+                menuData.categories.splice(index, 1);
+                saveAndRefresh();
+            }
+        };
+
+        function renderRow(container, item, catKey, index) {
+            const div = document.createElement('div');
+            div.className = 'item-row';
+            div.innerHTML = `
+                <div class="item-info-admin">
+                    <h4>${item.title}</h4>
+                    <span>R$ ${item.price}</span>
+                </div>
+                <div class="item-btns">
+                    <button class="btn-edit" onclick="startEdit('${catKey}', ${index})"><i class="fas fa-edit"></i></button>
+                    <button class="btn-copy" onclick="duplicateItem('${catKey}', ${index})" title="Duplicar Item"><i class="fas fa-copy"></i></button>
+                    <button class="btn-delete" onclick="deleteItem('${catKey}', ${index})"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        window.startEdit = (catKey, index) => {
+            isEditing = true;
+            const item = catKey === 'bestSellers' ? menuData.bestSellers[index] : menuData.categories[catKey].items[index];
+            
+            document.getElementById('edit-id').value = index;
+            document.getElementById('edit-cat').value = catKey;
+            document.getElementById('item-title').value = item.title;
+            document.getElementById('item-price').value = item.price;
+            document.getElementById('item-desc').value = item.desc;
+            document.getElementById('item-img-url').value = item.img;
+            document.getElementById('item-img-base64').value = item.img.startsWith('data:') ? item.img : '';
+            document.getElementById('item-category').value = catKey;
+            document.getElementById('item-category').disabled = true;
+            
+            if(item.img) {
+                const preview = document.getElementById('img-preview');
+                preview.src = item.img;
+                preview.style.display = 'block';
+            }
+
+            document.getElementById('form-title').innerHTML = '<i class="fas fa-edit"></i> Editando Item';
+            document.getElementById('cancel-edit').style.display = 'block';
+            window.scrollTo(0,0);
+        }
+
+        window.resetForm = () => {
+            isEditing = false;
+            document.getElementById('add-form').reset();
+            document.getElementById('item-category').disabled = false;
+            document.getElementById('form-title').innerHTML = '<i class="fas fa-plus-circle"></i> Novo Item';
+            document.getElementById('cancel-edit').style.display = 'none';
+            document.getElementById('img-preview').style.display = 'none';
+            document.getElementById('item-img-base64').value = '';
+        }
+
+        document.getElementById('add-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fileBase64 = document.getElementById('item-img-base64').value;
+            const urlImg = document.getElementById('item-img-url').value;
+            
+            const item = {
+                title: document.getElementById('item-title').value,
+                desc: document.getElementById('item-desc').value,
+                price: document.getElementById('item-price').value,
+                img: fileBase64 || urlImg || "https://via.placeholder.com/100"
+            };
+
+            if(isEditing) {
+                const idx = document.getElementById('edit-id').value;
+                const cat = document.getElementById('edit-cat').value;
+                if(cat === 'bestSellers') menuData.bestSellers[idx] = item;
+                else menuData.categories[cat].items[idx] = item;
+            } else {
+                const cat = document.getElementById('item-category').value;
+                if(cat === 'bestSellers') menuData.bestSellers.push(item);
+                else menuData.categories[cat].items.push(item);
+            }
+
+            saveAndRefresh();
+            resetForm();
+        });
+
+        function saveAndRefresh() {
+            localStorage.setItem('menuData', JSON.stringify(menuData));
+            updateManager();
+        }
+
+        window.duplicateItem = (catKey, index) => {
+            const original = catKey === 'bestSellers' ? menuData.bestSellers[index] : menuData.categories[catKey].items[index];
+            const copy = { ...original, title: original.title + " (Cópia)" };
+            
+            if (catKey === 'bestSellers') {
+                menuData.bestSellers.splice(index + 1, 0, copy);
+            } else {
+                menuData.categories[catKey].items.splice(index + 1, 0, copy);
+            }
+            saveAndRefresh();
+        };
+
+        window.deleteItem = (catKey, index) => {
+            if(confirm("Deseja excluir este item?")) {
+                if(catKey === 'bestSellers') menuData.bestSellers.splice(index, 1);
+                else menuData.categories[catKey].items.splice(index, 1);
+                
+                saveAndRefresh();
+            }
+        }
+
+        // Função de busca no Admin
+        document.getElementById('admin-search').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const items = document.querySelectorAll('.item-row');
+            items.forEach(item => {
+                const title = item.querySelector('h4').textContent.toLowerCase();
+                item.style.display = title.includes(term) ? 'flex' : 'none';
+            });
+        });
+
+        window.resetAll = () => {
+            if(confirm("Isso apagará todas as suas alterações e voltará ao cardápio original. Confirmar?")) {
+                localStorage.removeItem('menuData');
+                location.reload();
+            }
+        }
+
+        updateManager();
+    </script>
+</body>
+</html>
